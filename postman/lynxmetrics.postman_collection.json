@@ -1,0 +1,844 @@
+{
+  "info": {
+    "name": "LynxMetrics API",
+    "description": "This page covers what applies to every API, such as authentication, the trial, limits and errors, and each API has its own page with the endpoints, the parameters and what every field in the response means.\n\nEach key works for one API only and starts with `sk-lynx`, so create a key in the dashboard for every API you use and send it in the `x-api-key` header, replacing `{api}` with its slug. A key for one API calling another gets `key_wrong_api`. In the dashboard each key is shown masked, with a button to copy it whenever you want and another to rotate it, which swaps the key for a new one and makes the old one stop working within moments.\n\nLimits come from the plan of the subscription the key belongs to, or from the trial plan while a trial key is valid: the maximum `limit`, the size of `sample` and how many days back `before` can go. A value above the maximum is lowered to the maximum, usage is counted per subscription and the numbers for each plan are in each API's documentation. Each plan also has a requests per minute limit, which applies to each subscription adding up all of its keys, so subscribing to the same API twice gives you two separate limits, and the trial uses the limit of its plan. You can burst up to that number at once, and your allowance refills gradually over the minute. Every response to an accepted key includes `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, which says in how many seconds the allowance is full again; the errors that come before the limit, such as an invalid key, the wrong API and an ended subscription, do not carry those headers, and going over the limit returns 429 `rate_limited` with `Retry-After`, telling you how many seconds to wait.\n\nEvery response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, and a 429 also carries `Retry-After`.\n\nPreencha a variavel `apiKey` com a chave do painel (https://lynxmetrics.com/painel). Cada chave abre uma mesa, entao use a chave daquela mesa.\n\nDocumentacao: https://lynxmetrics.com/docs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-api-key"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}"
+      },
+      {
+        "key": "in",
+        "value": "header"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.lynxmetrics.com",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "Catalog of APIs, plans and trial",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/apis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "apis"
+              ],
+              "query": []
+            },
+            "description": "`GET /v1/apis` is open, no key needed, and lists the APIs with their category, status, each one's plans with price and limits and the trial rules in `trial`, and you can filter with `?category=`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bac Bo Live",
+      "item": [
+        {
+          "name": "Latest Bac Bo Live round",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "",
+                "description": "ETag of the last response you received.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/bacbo-live/latest?wait=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bacbo-live",
+                "latest"
+              ],
+              "query": [
+                {
+                  "key": "wait",
+                  "value": "",
+                  "description": "Seconds the response may wait for the next round, up to 20. It only waits if you already have the latest one: send its `ETag` in `if-none-match` or its `id` in `after`. When a round closes, the response comes right away with it; if the time runs out first, you get `304` (with ETag) or the same round (with `after`). It counts as a single request, and your client timeout must be longer than `wait`.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "The `id` of the last round you have. Only used together with `wait`, for clients that do not keep the `ETag`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The latest Bac Bo Live round, or null if there is none yet."
+          },
+          "response": []
+        },
+        {
+          "name": "Bac Bo Live rounds, paginated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/bacbo-live/results?limit=&before=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bacbo-live",
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "How many rounds to return, 50 by default and 1000 at most.",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Returns only rounds settled before this date, like the `nextCursor` of the previous page, and how far back you can go depends on the plan.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "To sync without repeating or skipping rounds, pass the `settledAt` or the `id` of the last round you already have, and the response brings only the rounds settled after it, from oldest to newest, up to `limit`. When the page comes back full, pass its `nextCursor` as the next `after`, and when it comes back `null` you are up to date. It also follows the plan's history limit and can be combined with `before`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Bac Bo Live rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+          },
+          "response": []
+        },
+        {
+          "name": "Bac Bo Live rounds live (Server-Sent Events)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Last-Event-ID",
+                "value": "",
+                "description": "Same as `last_event_id`, as the header an SSE client sends on its own.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/bacbo-live/stream?phases=1&corrections=1&last_event_id=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bacbo-live",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "phases",
+                  "value": "1",
+                  "description": "Optional: it only arrives if you ask for it with `?phases=1`. There are two notices per round, both carrying `ref`, `game`, `phase`, `at` and `sentAt`: `betting`, when betting on the next round opens, and `resolving`, when it enters the round's resolution and betting has already closed; that one also carries `roundId`, the id the round will have in `round`, several seconds ahead of the result. To know which round a result belongs to you do NOT need this: the `round` event's `id`, the guaranteed order and `last-event-id` are enough. The phase is for binding earlier, and it is not a promise of a result: a round our readers cannot confirm safely is dropped on purpose, and then no `round` ever comes with that `ref`.",
+                  "disabled": true
+                },
+                {
+                  "key": "corrections",
+                  "value": "1",
+                  "description": "Optional: it only arrives if you ask for it with `?corrections=1`. It tells you that a round already delivered as `round` has changed: in Bac Bo, about once every 2,000 rounds the table re-shakes one cup after the dice had settled, and the die that was published no longer counts. It carries `data`, the round as it now stands (same `id` and same timestamps), `previous`, with the `outcome` and `data` that had been delivered, and `sentAt`. It has no event `id`, so `last-event-id` does not move. It arrives when that round ends on the table, from 30 seconds to 3 minutes after the `round`. Even if you don't ask for it, `/latest`, `/results` and `/stats` start returning the corrected round.",
+                  "disabled": true
+                },
+                {
+                  "key": "last_event_id",
+                  "value": "",
+                  "description": "When reconnecting, send the id of the last round you received in the `last-event-id` header: an SSE client that reconnects on its own already sends that header, and if you drive the reconnect yourself you send either the header or `?last_event_id=`, whichever suits you. `ready` comes back with `missed`: the rounds that settled while you were away, oldest to newest. The stream covers absences of up to 50 rounds; if more than that settled, it does not hand you the most recent ones and does not even try: `missed` comes `null` with `too_many_missed`, and you close the gap with `/results?after=`. `data` is still the latest settled round, which is normally the last item of `missed`. When recovery isn't possible, `missed` comes `null` and `resyncError` says why; the connection opens either way, because a reconnect must never fail over a stale cursor.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Live Bac Bo Live rounds over a connection that stays open (SSE, Server-Sent Events): every round arrives the moment it is saved, with no polling on your side. It is the fastest path, because it removes the gap between your requests. It is plain HTTP, so it goes through proxies and CDNs and works with any client that can send a header and read continuously.\n\nEvents: `ready`, `round`, `phase`, `correction`, `gap`, `closed`, plus a comment line every 20 seconds. A reconnection recovers up to 50 missed rounds, and every connection ends after 6 hours. Full reference: https://lynxmetrics.com/en/docs/bacbo-live#stream"
+          },
+          "response": []
+        },
+        {
+          "name": "Bac Bo Live statistics over the latest rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/bacbo-live/stats?sample=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "bacbo-live",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "sample",
+                  "value": "",
+                  "description": "How many recent rounds to compute over, 100 by default and 1000 at most.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Bac Bo Live statistics computed on the fly over the latest rounds."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Baccarat 1",
+      "item": [
+        {
+          "name": "Latest Baccarat 1 round",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "",
+                "description": "ETag of the last response you received.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/baccarat-1/latest?wait=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "baccarat-1",
+                "latest"
+              ],
+              "query": [
+                {
+                  "key": "wait",
+                  "value": "",
+                  "description": "Seconds the response may wait for the next round, up to 20. It only waits if you already have the latest one: send its `ETag` in `if-none-match` or its `id` in `after`. When a round closes, the response comes right away with it; if the time runs out first, you get `304` (with ETag) or the same round (with `after`). It counts as a single request, and your client timeout must be longer than `wait`.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "The `id` of the last round you have. Only used together with `wait`, for clients that do not keep the `ETag`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The latest Baccarat 1 round, or null if there is none yet."
+          },
+          "response": []
+        },
+        {
+          "name": "Baccarat 1 rounds, paginated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/baccarat-1/results?limit=&before=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "baccarat-1",
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "How many rounds to return, 50 by default and 1000 at most.",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Returns only rounds settled before this date, like the `nextCursor` of the previous page, and how far back you can go depends on the plan.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "To sync without repeating or skipping rounds, pass the `settledAt` or the `id` of the last round you already have, and the response brings only the rounds settled after it, from oldest to newest, up to `limit`. When the page comes back full, pass its `nextCursor` as the next `after`, and when it comes back `null` you are up to date. It also follows the plan's history limit and can be combined with `before`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Baccarat 1 rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+          },
+          "response": []
+        },
+        {
+          "name": "Baccarat 1 rounds live (Server-Sent Events)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Last-Event-ID",
+                "value": "",
+                "description": "Same as `last_event_id`, as the header an SSE client sends on its own.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/baccarat-1/stream?corrections=1&last_event_id=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "baccarat-1",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "corrections",
+                  "value": "1",
+                  "description": "Optional: it only arrives if you ask for it with `?corrections=1`. It tells you that a round already delivered as `round` has changed: in Bac Bo, about once every 2,000 rounds the table re-shakes one cup after the dice had settled, and the die that was published no longer counts. It carries `data`, the round as it now stands (same `id` and same timestamps), `previous`, with the `outcome` and `data` that had been delivered, and `sentAt`. It has no event `id`, so `last-event-id` does not move. It arrives when that round ends on the table, from 30 seconds to 3 minutes after the `round`. Even if you don't ask for it, `/latest`, `/results` and `/stats` start returning the corrected round.",
+                  "disabled": true
+                },
+                {
+                  "key": "last_event_id",
+                  "value": "",
+                  "description": "When reconnecting, send the id of the last round you received in the `last-event-id` header: an SSE client that reconnects on its own already sends that header, and if you drive the reconnect yourself you send either the header or `?last_event_id=`, whichever suits you. `ready` comes back with `missed`: the rounds that settled while you were away, oldest to newest. The stream covers absences of up to 50 rounds; if more than that settled, it does not hand you the most recent ones and does not even try: `missed` comes `null` with `too_many_missed`, and you close the gap with `/results?after=`. `data` is still the latest settled round, which is normally the last item of `missed`. When recovery isn't possible, `missed` comes `null` and `resyncError` says why; the connection opens either way, because a reconnect must never fail over a stale cursor.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Live Baccarat 1 rounds over a connection that stays open (SSE, Server-Sent Events): every round arrives the moment it is saved, with no polling on your side. It is the fastest path, because it removes the gap between your requests. It is plain HTTP, so it goes through proxies and CDNs and works with any client that can send a header and read continuously.\n\nEvents: `ready`, `round`, `correction`, `gap`, `closed`, plus a comment line every 20 seconds. A reconnection recovers up to 50 missed rounds, and every connection ends after 6 hours. Full reference: https://lynxmetrics.com/en/docs/baccarat-1#stream"
+          },
+          "response": []
+        },
+        {
+          "name": "Baccarat 1 statistics over the latest rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/baccarat-1/stats?sample=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "baccarat-1",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "sample",
+                  "value": "",
+                  "description": "How many recent rounds to compute over, 100 by default and 1000 at most.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Baccarat 1 statistics computed on the fly over the latest rounds."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Roleta Brasileira",
+      "item": [
+        {
+          "name": "Latest Roleta Brasileira round",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "",
+                "description": "ETag of the last response you received.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-brasileira/latest?wait=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-brasileira",
+                "latest"
+              ],
+              "query": [
+                {
+                  "key": "wait",
+                  "value": "",
+                  "description": "Seconds the response may wait for the next round, up to 20. It only waits if you already have the latest one: send its `ETag` in `if-none-match` or its `id` in `after`. When a round closes, the response comes right away with it; if the time runs out first, you get `304` (with ETag) or the same round (with `after`). It counts as a single request, and your client timeout must be longer than `wait`.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "The `id` of the last round you have. Only used together with `wait`, for clients that do not keep the `ETag`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The latest Roleta Brasileira round, or null if there is none yet."
+          },
+          "response": []
+        },
+        {
+          "name": "Roleta Brasileira rounds, paginated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-brasileira/results?limit=&before=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-brasileira",
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "How many rounds to return, 50 by default and 1000 at most.",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Returns only rounds settled before this date, like the `nextCursor` of the previous page, and how far back you can go depends on the plan.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "To sync without repeating or skipping rounds, pass the `settledAt` or the `id` of the last round you already have, and the response brings only the rounds settled after it, from oldest to newest, up to `limit`. When the page comes back full, pass its `nextCursor` as the next `after`, and when it comes back `null` you are up to date. It also follows the plan's history limit and can be combined with `before`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roleta Brasileira rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+          },
+          "response": []
+        },
+        {
+          "name": "Roleta Brasileira rounds live (Server-Sent Events)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Last-Event-ID",
+                "value": "",
+                "description": "Same as `last_event_id`, as the header an SSE client sends on its own.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-brasileira/stream?corrections=1&last_event_id=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-brasileira",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "corrections",
+                  "value": "1",
+                  "description": "Optional: it only arrives if you ask for it with `?corrections=1`. It tells you that a round already delivered as `round` has changed: in Bac Bo, about once every 2,000 rounds the table re-shakes one cup after the dice had settled, and the die that was published no longer counts. It carries `data`, the round as it now stands (same `id` and same timestamps), `previous`, with the `outcome` and `data` that had been delivered, and `sentAt`. It has no event `id`, so `last-event-id` does not move. It arrives when that round ends on the table, from 30 seconds to 3 minutes after the `round`. Even if you don't ask for it, `/latest`, `/results` and `/stats` start returning the corrected round.",
+                  "disabled": true
+                },
+                {
+                  "key": "last_event_id",
+                  "value": "",
+                  "description": "When reconnecting, send the id of the last round you received in the `last-event-id` header: an SSE client that reconnects on its own already sends that header, and if you drive the reconnect yourself you send either the header or `?last_event_id=`, whichever suits you. `ready` comes back with `missed`: the rounds that settled while you were away, oldest to newest. The stream covers absences of up to 50 rounds; if more than that settled, it does not hand you the most recent ones and does not even try: `missed` comes `null` with `too_many_missed`, and you close the gap with `/results?after=`. `data` is still the latest settled round, which is normally the last item of `missed`. When recovery isn't possible, `missed` comes `null` and `resyncError` says why; the connection opens either way, because a reconnect must never fail over a stale cursor.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Live Roleta Brasileira rounds over a connection that stays open (SSE, Server-Sent Events): every round arrives the moment it is saved, with no polling on your side. It is the fastest path, because it removes the gap between your requests. It is plain HTTP, so it goes through proxies and CDNs and works with any client that can send a header and read continuously.\n\nEvents: `ready`, `round`, `correction`, `gap`, `closed`, plus a comment line every 20 seconds. A reconnection recovers up to 50 missed rounds, and every connection ends after 6 hours. Full reference: https://lynxmetrics.com/en/docs/roleta-brasileira#stream"
+          },
+          "response": []
+        },
+        {
+          "name": "Roleta Brasileira statistics over the latest rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-brasileira/stats?sample=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-brasileira",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "sample",
+                  "value": "",
+                  "description": "How many recent rounds to compute over, 100 by default and 1000 at most.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roleta Brasileira statistics computed on the fly over the latest rounds."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Roleta ao Vivo",
+      "item": [
+        {
+          "name": "Latest Roleta ao Vivo round",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "",
+                "description": "ETag of the last response you received.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-ao-vivo/latest?wait=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-ao-vivo",
+                "latest"
+              ],
+              "query": [
+                {
+                  "key": "wait",
+                  "value": "",
+                  "description": "Seconds the response may wait for the next round, up to 20. It only waits if you already have the latest one: send its `ETag` in `if-none-match` or its `id` in `after`. When a round closes, the response comes right away with it; if the time runs out first, you get `304` (with ETag) or the same round (with `after`). It counts as a single request, and your client timeout must be longer than `wait`.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "The `id` of the last round you have. Only used together with `wait`, for clients that do not keep the `ETag`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The latest Roleta ao Vivo round, or null if there is none yet."
+          },
+          "response": []
+        },
+        {
+          "name": "Roleta ao Vivo rounds, paginated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-ao-vivo/results?limit=&before=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-ao-vivo",
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "How many rounds to return, 50 by default and 1000 at most.",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Returns only rounds settled before this date, like the `nextCursor` of the previous page, and how far back you can go depends on the plan.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "To sync without repeating or skipping rounds, pass the `settledAt` or the `id` of the last round you already have, and the response brings only the rounds settled after it, from oldest to newest, up to `limit`. When the page comes back full, pass its `nextCursor` as the next `after`, and when it comes back `null` you are up to date. It also follows the plan's history limit and can be combined with `before`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roleta ao Vivo rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+          },
+          "response": []
+        },
+        {
+          "name": "Roleta ao Vivo rounds live (Server-Sent Events)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Last-Event-ID",
+                "value": "",
+                "description": "Same as `last_event_id`, as the header an SSE client sends on its own.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-ao-vivo/stream?corrections=1&last_event_id=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-ao-vivo",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "corrections",
+                  "value": "1",
+                  "description": "Optional: it only arrives if you ask for it with `?corrections=1`. It tells you that a round already delivered as `round` has changed: in Bac Bo, about once every 2,000 rounds the table re-shakes one cup after the dice had settled, and the die that was published no longer counts. It carries `data`, the round as it now stands (same `id` and same timestamps), `previous`, with the `outcome` and `data` that had been delivered, and `sentAt`. It has no event `id`, so `last-event-id` does not move. It arrives when that round ends on the table, from 30 seconds to 3 minutes after the `round`. Even if you don't ask for it, `/latest`, `/results` and `/stats` start returning the corrected round.",
+                  "disabled": true
+                },
+                {
+                  "key": "last_event_id",
+                  "value": "",
+                  "description": "When reconnecting, send the id of the last round you received in the `last-event-id` header: an SSE client that reconnects on its own already sends that header, and if you drive the reconnect yourself you send either the header or `?last_event_id=`, whichever suits you. `ready` comes back with `missed`: the rounds that settled while you were away, oldest to newest. The stream covers absences of up to 50 rounds; if more than that settled, it does not hand you the most recent ones and does not even try: `missed` comes `null` with `too_many_missed`, and you close the gap with `/results?after=`. `data` is still the latest settled round, which is normally the last item of `missed`. When recovery isn't possible, `missed` comes `null` and `resyncError` says why; the connection opens either way, because a reconnect must never fail over a stale cursor.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Live Roleta ao Vivo rounds over a connection that stays open (SSE, Server-Sent Events): every round arrives the moment it is saved, with no polling on your side. It is the fastest path, because it removes the gap between your requests. It is plain HTTP, so it goes through proxies and CDNs and works with any client that can send a header and read continuously.\n\nEvents: `ready`, `round`, `correction`, `gap`, `closed`, plus a comment line every 20 seconds. A reconnection recovers up to 50 missed rounds, and every connection ends after 6 hours. Full reference: https://lynxmetrics.com/en/docs/roleta-ao-vivo#stream"
+          },
+          "response": []
+        },
+        {
+          "name": "Roleta ao Vivo statistics over the latest rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/roleta-ao-vivo/stats?sample=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "roleta-ao-vivo",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "sample",
+                  "value": "",
+                  "description": "How many recent rounds to compute over, 100 by default and 1000 at most.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Roleta ao Vivo statistics computed on the fly over the latest rounds."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Football Studio",
+      "item": [
+        {
+          "name": "Latest Football Studio round",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "",
+                "description": "ETag of the last response you received.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/football-studio/latest?wait=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "football-studio",
+                "latest"
+              ],
+              "query": [
+                {
+                  "key": "wait",
+                  "value": "",
+                  "description": "Seconds the response may wait for the next round, up to 20. It only waits if you already have the latest one: send its `ETag` in `if-none-match` or its `id` in `after`. When a round closes, the response comes right away with it; if the time runs out first, you get `304` (with ETag) or the same round (with `after`). It counts as a single request, and your client timeout must be longer than `wait`.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "The `id` of the last round you have. Only used together with `wait`, for clients that do not keep the `ETag`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The latest Football Studio round, or null if there is none yet."
+          },
+          "response": []
+        },
+        {
+          "name": "Football Studio rounds, paginated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/football-studio/results?limit=&before=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "football-studio",
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "How many rounds to return, 50 by default and 1000 at most.",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Returns only rounds settled before this date, like the `nextCursor` of the previous page, and how far back you can go depends on the plan.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "To sync without repeating or skipping rounds, pass the `settledAt` or the `id` of the last round you already have, and the response brings only the rounds settled after it, from oldest to newest, up to `limit`. When the page comes back full, pass its `nextCursor` as the next `after`, and when it comes back `null` you are up to date. It also follows the plan's history limit and can be combined with `before`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Football Studio rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+          },
+          "response": []
+        },
+        {
+          "name": "Football Studio rounds live (Server-Sent Events)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Last-Event-ID",
+                "value": "",
+                "description": "Same as `last_event_id`, as the header an SSE client sends on its own.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/football-studio/stream?corrections=1&last_event_id=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "football-studio",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "corrections",
+                  "value": "1",
+                  "description": "Optional: it only arrives if you ask for it with `?corrections=1`. It tells you that a round already delivered as `round` has changed: in Bac Bo, about once every 2,000 rounds the table re-shakes one cup after the dice had settled, and the die that was published no longer counts. It carries `data`, the round as it now stands (same `id` and same timestamps), `previous`, with the `outcome` and `data` that had been delivered, and `sentAt`. It has no event `id`, so `last-event-id` does not move. It arrives when that round ends on the table, from 30 seconds to 3 minutes after the `round`. Even if you don't ask for it, `/latest`, `/results` and `/stats` start returning the corrected round.",
+                  "disabled": true
+                },
+                {
+                  "key": "last_event_id",
+                  "value": "",
+                  "description": "When reconnecting, send the id of the last round you received in the `last-event-id` header: an SSE client that reconnects on its own already sends that header, and if you drive the reconnect yourself you send either the header or `?last_event_id=`, whichever suits you. `ready` comes back with `missed`: the rounds that settled while you were away, oldest to newest. The stream covers absences of up to 50 rounds; if more than that settled, it does not hand you the most recent ones and does not even try: `missed` comes `null` with `too_many_missed`, and you close the gap with `/results?after=`. `data` is still the latest settled round, which is normally the last item of `missed`. When recovery isn't possible, `missed` comes `null` and `resyncError` says why; the connection opens either way, because a reconnect must never fail over a stale cursor.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Live Football Studio rounds over a connection that stays open (SSE, Server-Sent Events): every round arrives the moment it is saved, with no polling on your side. It is the fastest path, because it removes the gap between your requests. It is plain HTTP, so it goes through proxies and CDNs and works with any client that can send a header and read continuously.\n\nEvents: `ready`, `round`, `correction`, `gap`, `closed`, plus a comment line every 20 seconds. A reconnection recovers up to 50 missed rounds, and every connection ends after 6 hours. Full reference: https://lynxmetrics.com/en/docs/football-studio#stream"
+          },
+          "response": []
+        },
+        {
+          "name": "Football Studio statistics over the latest rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/football-studio/stats?sample=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "football-studio",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "sample",
+                  "value": "",
+                  "description": "How many recent rounds to compute over, 100 by default and 1000 at most.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Football Studio statistics computed on the fly over the latest rounds."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

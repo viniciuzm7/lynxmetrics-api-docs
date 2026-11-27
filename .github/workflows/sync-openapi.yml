@@ -1,0 +1,45 @@
+name: Atualiza o OpenAPI
+
+# A copia do spec neste repositorio e so uma conveniencia: a fonte e https://lynxmetrics.com/openapi.json, que sai
+# do catalogo no build do site. Esta acao traz a do ar todo dia e commita so quando mudou de verdade, para a copia
+# daqui nunca mentir e o historico nao encher de commit vazio.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixa o spec do ar
+        run: curl -fsS https://lynxmetrics.com/openapi.json -o openapi.json
+
+      - name: Confere que e um OpenAPI inteiro
+        run: |
+          node -e '
+            const s = JSON.parse(require("fs").readFileSync("openapi.json", "utf8"));
+            if (!s.openapi?.startsWith("3.")) throw new Error("nao e OpenAPI 3");
+            const n = Object.keys(s.paths ?? {}).length;
+            if (n < 5) throw new Error(`so ${n} rotas: o spec veio truncado`);
+            console.log(`${s.info.title} ${s.openapi}, ${n} rotas`);
+          '
+
+      - name: Regenera a colecao do Postman
+        run: node scripts/gerar-postman.mjs openapi.json postman/lynxmetrics.postman_collection.json
+
+      - name: Commita se mudou
+        run: |
+          if git diff --quiet; then
+            echo "Nada mudou no spec."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "OpenAPI e colecao do Postman atualizados a partir do site"
+          git push
