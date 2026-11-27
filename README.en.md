@@ -111,9 +111,13 @@ node examples/node/stream.mjs bacbo-live
 
 ## OpenAPI and Postman
 
-- **OpenAPI 3.1** specification: [`openapi.json`](openapi.json) here, and always live at
-  <https://lynxmetrics.com/openapi.json>. The copy in this repository is refreshed daily from the live one by
-  [a GitHub action](.github/workflows/sync-openapi.yml).
+- **OpenAPI 3.1** specification: [`openapi.json`](openapi.json) here, refreshed daily from the site by
+  [a GitHub action](.github/workflows/sync-openapi.yml). To generate a client or import it into a tool, use this
+  repository's address, which is stable and serves any client:
+
+  ```
+  https://raw.githubusercontent.com/viniciuzm7/lynxmetrics-api-docs/main/openapi.json
+  ```
 - API catalogue per RFC 9727: <https://lynxmetrics.com/.well-known/api-catalog>
 - **Postman** collection: [`postman/lynxmetrics.postman_collection.json`](postman/lynxmetrics.postman_collection.json).
   Import it and fill in the `apiKey` variable.
