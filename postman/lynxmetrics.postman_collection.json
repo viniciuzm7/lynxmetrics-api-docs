@@ -839,6 +839,161 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Immersive Roulette",
+      "item": [
+        {
+          "name": "Latest Immersive Roulette round",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "",
+                "description": "ETag of the last response you received.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/immersive-roulette/latest?wait=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "immersive-roulette",
+                "latest"
+              ],
+              "query": [
+                {
+                  "key": "wait",
+                  "value": "",
+                  "description": "Seconds the response may wait for the next round, up to 20. It only waits if you already have the latest one: send its `ETag` in `if-none-match` or its `id` in `after`. When a round closes, the response comes right away with it; if the time runs out first, you get `304` (with ETag) or the same round (with `after`). It counts as a single request, and your client timeout must be longer than `wait`.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "The `id` of the last round you have. Only used together with `wait`, for clients that do not keep the `ETag`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The latest Immersive Roulette round, or null if there is none yet."
+          },
+          "response": []
+        },
+        {
+          "name": "Immersive Roulette rounds, paginated",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/immersive-roulette/results?limit=&before=&after=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "immersive-roulette",
+                "results"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "",
+                  "description": "How many rounds to return, 50 by default and 1000 at most.",
+                  "disabled": true
+                },
+                {
+                  "key": "before",
+                  "value": "",
+                  "description": "Returns only rounds settled before this date, like the `nextCursor` of the previous page, and how far back you can go depends on the plan.",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "",
+                  "description": "To sync without repeating or skipping rounds, pass the `settledAt` or the `id` of the last round you already have, and the response brings only the rounds settled after it, from oldest to newest, up to `limit`. When the page comes back full, pass its `nextCursor` as the next `after`, and when it comes back `null` you are up to date. It also follows the plan's history limit and can be combined with `before`.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Immersive Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+          },
+          "response": []
+        },
+        {
+          "name": "Immersive Roulette rounds live (Server-Sent Events)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Last-Event-ID",
+                "value": "",
+                "description": "Same as `last_event_id`, as the header an SSE client sends on its own.",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/immersive-roulette/stream?corrections=1&last_event_id=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "immersive-roulette",
+                "stream"
+              ],
+              "query": [
+                {
+                  "key": "corrections",
+                  "value": "1",
+                  "description": "Optional: it only arrives if you ask for it with `?corrections=1`. It tells you that a round already delivered as `round` has changed: in Bac Bo, about once every 2,000 rounds the table re-shakes one cup after the dice had settled, and the die that was published no longer counts. It carries `data`, the round as it now stands (same `id` and same timestamps), `previous`, with the `outcome` and `data` that had been delivered, and `sentAt`. It has no event `id`, so `last-event-id` does not move. It arrives when that round ends on the table, from 30 seconds to 3 minutes after the `round`. Even if you don't ask for it, `/latest`, `/results` and `/stats` start returning the corrected round.",
+                  "disabled": true
+                },
+                {
+                  "key": "last_event_id",
+                  "value": "",
+                  "description": "When reconnecting, send the id of the last round you received in the `last-event-id` header: an SSE client that reconnects on its own already sends that header, and if you drive the reconnect yourself you send either the header or `?last_event_id=`, whichever suits you. `ready` comes back with `missed`: the rounds that settled while you were away, oldest to newest. The stream covers absences of up to 50 rounds; if more than that settled, it does not hand you the most recent ones and does not even try: `missed` comes `null` with `too_many_missed`, and you close the gap with `/results?after=`. `data` is still the latest settled round, which is normally the last item of `missed`. When recovery isn't possible, `missed` comes `null` and `resyncError` says why; the connection opens either way, because a reconnect must never fail over a stale cursor.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Live Immersive Roulette rounds over a connection that stays open (SSE, Server-Sent Events): every round arrives the moment it is saved, with no polling on your side. It is the fastest path, because it removes the gap between your requests. It is plain HTTP, so it goes through proxies and CDNs and works with any client that can send a header and read continuously.\n\nEvents: `ready`, `round`, `correction`, `gap`, `closed`, plus a comment line every 20 seconds. A reconnection recovers up to 50 missed rounds, and every connection ends after 6 hours. Full reference: https://lynxmetrics.com/en/docs/immersive-roulette#stream"
+          },
+          "response": []
+        },
+        {
+          "name": "Immersive Roulette statistics over the latest rounds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/immersive-roulette/stats?sample=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "immersive-roulette",
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "sample",
+                  "value": "",
+                  "description": "How many recent rounds to compute over, 100 by default and 1000 at most.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Immersive Roulette statistics computed on the fly over the latest rounds."
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }
