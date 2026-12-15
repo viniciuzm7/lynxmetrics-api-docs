@@ -160,6 +160,13 @@
       "externalDocs": {
         "url": "https://lynxmetrics.com/en/docs/football-studio-dice"
       }
+    },
+    {
+      "name": "Dragon Tiger",
+      "description": "Rounds from Evolution's Dragon Tiger table: the Dragon and Tiger cards (rank, suit, color and strength), the difference between them and the winner (Dragon, Tiger or Tie).",
+      "externalDocs": {
+        "url": "https://lynxmetrics.com/en/docs/dragon-tiger"
+      }
     }
   ],
   "paths": {
@@ -8843,6 +8850,505 @@
           }
         }
       }
+    },
+    "/v1/dragon-tiger/latest": {
+      "get": {
+        "operationId": "dragonTigerLatest",
+        "tags": [
+          "Dragon Tiger"
+        ],
+        "summary": "Latest Dragon Tiger round",
+        "description": "The latest Dragon Tiger round, or null if there is none yet.",
+        "parameters": [
+          {
+            "name": "wait",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "description": "Seconds the response may wait for the next round, up to 20. It only waits if you already have the latest one: send its `ETag` in `if-none-match` or its `id` in `after`. When a round closes, the response comes right away with it; if the time runs out first, you get `304` (with ETag) or the same round (with `after`). It counts as a single request, and your client timeout must be longer than `wait`."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The `id` of the last round you have. Only used together with `wait`, for clients that do not keep the `ETag`."
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "description": "ETag of the last response you received."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest round, or `data: null` when there is none yet.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/DragonTigerRound"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": "dt1797287402118",
+                    "game": "dragon-tiger",
+                    "tableId": "evolution-dragon-tiger",
+                    "startedAt": "2026-12-14T22:30:00.512Z",
+                    "settledAt": "2026-12-14T22:30:02.118Z",
+                    "outcome": "dragon",
+                    "data": {
+                      "dragon": {
+                        "card": "KH",
+                        "rank": "K",
+                        "suit": "H",
+                        "value": 13,
+                        "color": "red"
+                      },
+                      "tiger": {
+                        "card": "7C",
+                        "rank": "7",
+                        "suit": "C",
+                        "value": 7,
+                        "color": "black"
+                      },
+                      "difference": 6,
+                      "suitedTie": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the ETag sent in `If-None-Match`."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Error504"
+          }
+        }
+      }
+    },
+    "/v1/dragon-tiger/results": {
+      "get": {
+        "operationId": "dragonTigerResults",
+        "tags": [
+          "Dragon Tiger"
+        ],
+        "summary": "Dragon Tiger rounds, paginated",
+        "description": "Dragon Tiger rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 50
+            },
+            "description": "How many rounds to return, 50 by default and 1000 at most."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Returns only rounds settled before this date, like the `nextCursor` of the previous page, and how far back you can go depends on the plan."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "To sync without repeating or skipping rounds, pass the `settledAt` or the `id` of the last round you already have, and the response brings only the rounds settled after it, from oldest to newest, up to `limit`. When the page comes back full, pass its `nextCursor` as the next `after`, and when it comes back `null` you are up to date. It also follows the plan's history limit and can be combined with `before`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of rounds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "nextCursor"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DragonTigerRound"
+                      }
+                    },
+                    "nextCursor": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "dt1797287402118",
+                      "game": "dragon-tiger",
+                      "tableId": "evolution-dragon-tiger",
+                      "startedAt": "2026-12-14T22:30:00.512Z",
+                      "settledAt": "2026-12-14T22:30:02.118Z",
+                      "outcome": "dragon",
+                      "data": {
+                        "dragon": {
+                          "card": "KH",
+                          "rank": "K",
+                          "suit": "H",
+                          "value": 13,
+                          "color": "red"
+                        },
+                        "tiger": {
+                          "card": "7C",
+                          "rank": "7",
+                          "suit": "C",
+                          "value": 7,
+                          "color": "black"
+                        },
+                        "difference": 6,
+                        "suitedTie": false
+                      }
+                    }
+                  ],
+                  "nextCursor": "2026-12-14T22:30:02.118Z"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the ETag sent in `If-None-Match`."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Error504"
+          }
+        }
+      }
+    },
+    "/v1/dragon-tiger/stream": {
+      "get": {
+        "operationId": "dragonTigerStream",
+        "tags": [
+          "Dragon Tiger"
+        ],
+        "summary": "Dragon Tiger rounds live (Server-Sent Events)",
+        "description": "Live Dragon Tiger rounds over a connection that stays open (SSE, Server-Sent Events): every round arrives the moment it is saved, with no polling on your side. It is the fastest path, because it removes the gap between your requests. It is plain HTTP, so it goes through proxies and CDNs and works with any client that can send a header and read continuously.\n\nEvents: `ready`, `round`, `correction`, `gap`, `closed`, plus a comment line every 20 seconds. A reconnection recovers up to 50 missed rounds, and every connection ends after 6 hours. Full reference: https://lynxmetrics.com/en/docs/dragon-tiger#stream",
+        "parameters": [
+          {
+            "name": "corrections",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "Optional: it only arrives if you ask for it with `?corrections=1`. It tells you that a round already delivered as `round` has changed: in Bac Bo, about once every 2,000 rounds the table re-shakes one cup after the dice had settled, and the die that was published no longer counts. It carries `data`, the round as it now stands (same `id` and same timestamps), `previous`, with the `outcome` and `data` that had been delivered, and `sentAt`. It has no event `id`, so `last-event-id` does not move. It arrives when that round ends on the table, from 30 seconds to 3 minutes after the `round`. Even if you don't ask for it, `/latest`, `/results` and `/stats` start returning the corrected round."
+          },
+          {
+            "name": "last_event_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "When reconnecting, send the id of the last round you received in the `last-event-id` header: an SSE client that reconnects on its own already sends that header, and if you drive the reconnect yourself you send either the header or `?last_event_id=`, whichever suits you. `ready` comes back with `missed`: the rounds that settled while you were away, oldest to newest. The stream covers absences of up to 50 rounds; if more than that settled, it does not hand you the most recent ones and does not even try: `missed` comes `null` with `too_many_missed`, and you close the gap with `/results?after=`. `data` is still the latest settled round, which is normally the last item of `missed`. When recovery isn't possible, `missed` comes `null` and `resyncError` says why; the connection opens either way, because a reconnect must never fail over a stale cursor."
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Same as `last_event_id`, as the header an SSE client sends on its own."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An open event stream.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Error504"
+          }
+        }
+      }
+    },
+    "/v1/dragon-tiger/stats": {
+      "get": {
+        "operationId": "dragonTigerStats",
+        "tags": [
+          "Dragon Tiger"
+        ],
+        "summary": "Dragon Tiger statistics over the latest rounds",
+        "description": "Dragon Tiger statistics computed on the fly over the latest rounds.",
+        "parameters": [
+          {
+            "name": "sample",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 100
+            },
+            "description": "How many recent rounds to compute over, 100 by default and 1000 at most."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The statistics.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DragonTigerStats"
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "total": 100,
+                    "counts": {
+                      "dragon": 46,
+                      "tiger": 45,
+                      "tie": 9
+                    },
+                    "percentages": {
+                      "dragon": 46,
+                      "tiger": 45,
+                      "tie": 9
+                    },
+                    "currentStreak": {
+                      "outcome": "dragon",
+                      "length": 2
+                    },
+                    "outcomes": {
+                      "dragon": {
+                        "count": 46,
+                        "percent": 46,
+                        "longestStreak": 5,
+                        "sinceLast": 0
+                      },
+                      "tiger": {
+                        "count": 45,
+                        "percent": 45,
+                        "longestStreak": 4,
+                        "sinceLast": 2
+                      },
+                      "tie": {
+                        "count": 9,
+                        "percent": 9,
+                        "longestStreak": 1,
+                        "sinceLast": 7
+                      }
+                    },
+                    "numbers": {
+                      "difference": {
+                        "count": 100,
+                        "min": 0,
+                        "max": 12,
+                        "mean": 4.31,
+                        "percentiles": {
+                          "p50": 4,
+                          "p90": 9
+                        },
+                        "atLeast": {
+                          "1": {
+                            "count": 91,
+                            "percent": 91,
+                            "sinceLast": 0
+                          },
+                          "3": {
+                            "count": 65,
+                            "percent": 65,
+                            "sinceLast": 0
+                          },
+                          "6": {
+                            "count": 34,
+                            "percent": 34,
+                            "sinceLast": 0
+                          },
+                          "10": {
+                            "count": 7,
+                            "percent": 7,
+                            "sinceLast": 12
+                          }
+                        }
+                      }
+                    },
+                    "categories": {
+                      "dragonColor": {
+                        "red": 52,
+                        "black": 48
+                      },
+                      "tigerColor": {
+                        "red": 49,
+                        "black": 51
+                      }
+                    },
+                    "sample": {
+                      "from": "2026-12-14T21:52:10.000Z",
+                      "to": "2026-12-14T22:30:02.118Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error402"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "502": {
+            "$ref": "#/components/responses/Error502"
+          },
+          "504": {
+            "$ref": "#/components/responses/Error504"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12407,6 +12913,227 @@
           "categories": {
             "type": "object",
             "description": "Counts by group: homeScore and awayScore (how many times each sum, from 2 to 12, came out on each side). A sum that did not come out in the sample is not listed."
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sample period: the settledAt of the oldest round (from) and the newest (to), or null with no rounds."
+          }
+        },
+        "required": [
+          "total",
+          "counts",
+          "percentages",
+          "currentStreak",
+          "outcomes",
+          "numbers",
+          "categories",
+          "sample"
+        ]
+      },
+      "DragonTigerRound": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Round id, unique and stable. It is generated by us, not by the provider, so use it only to compare and as a cursor (in after and last-event-id), without parsing its content."
+          },
+          "game": {
+            "type": "string",
+            "description": "API slug, always \"dragon-tiger\" here."
+          },
+          "tableId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Table id at the provider, or null when the source does not provide it."
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The UTC instant the Dragon card, the first of the round, was dealt, or null when it was not seen (the round is just as valid: its instant is settledAt)."
+          },
+          "settledAt": {
+            "type": "string",
+            "description": "Round end in UTC, which is the date used for ordering and for before."
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "dragon",
+              "tiger",
+              "tie"
+            ],
+            "description": "The winner: dragon, tiger or tie (both cards with the same rank)."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "dragon": {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "string",
+                    "description": "The Dragon card: rank and suit together, e.g. \"KH\" (King of hearts). Ten comes as \"T\"."
+                  },
+                  "rank": {
+                    "type": "string",
+                    "description": "The card rank: A, 2 to 9, T (ten), J, Q or K."
+                  },
+                  "suit": {
+                    "type": "string",
+                    "enum": [
+                      "C",
+                      "D",
+                      "H",
+                      "S"
+                    ],
+                    "description": "The suit: C (clubs), D (diamonds), H (hearts) or S (spades). In Dragon Tiger the suit does not decide the round."
+                  },
+                  "value": {
+                    "type": "number",
+                    "description": "The card strength in the game, from 1 (the Ace, the lowest) to 13 (the King, the highest)."
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "red",
+                      "black"
+                    ],
+                    "description": "red (hearts and diamonds) or black (clubs and spades)."
+                  }
+                },
+                "required": [
+                  "card",
+                  "rank",
+                  "suit",
+                  "value",
+                  "color"
+                ]
+              },
+              "tiger": {
+                "type": "object",
+                "properties": {
+                  "card": {
+                    "type": "string",
+                    "description": "The Tiger card, in the same format as the Dragon card, e.g. \"8S\" (eight of spades)."
+                  },
+                  "rank": {
+                    "type": "string",
+                    "description": "The Tiger card rank, as in data.dragon.rank."
+                  },
+                  "suit": {
+                    "type": "string",
+                    "enum": [
+                      "C",
+                      "D",
+                      "H",
+                      "S"
+                    ],
+                    "description": "The Tiger card suit, as in data.dragon.suit."
+                  },
+                  "value": {
+                    "type": "number",
+                    "description": "The Tiger card strength, from 1 to 13, as in data.dragon.value."
+                  },
+                  "color": {
+                    "type": "string",
+                    "enum": [
+                      "red",
+                      "black"
+                    ],
+                    "description": "The Tiger card color: red or black."
+                  }
+                },
+                "required": [
+                  "card",
+                  "rank",
+                  "suit",
+                  "value",
+                  "color"
+                ]
+              },
+              "difference": {
+                "type": "number",
+                "description": "The strength difference between the two cards, from 0 (tie) to 12."
+              },
+              "suitedTie": {
+                "type": "boolean",
+                "description": "true when the tie came with both cards of the same rank and the same suit (a suited tie); false on every other round."
+              }
+            },
+            "required": [
+              "dragon",
+              "tiger",
+              "difference",
+              "suitedTie"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "game",
+          "tableId",
+          "startedAt",
+          "settledAt",
+          "outcome",
+          "data"
+        ]
+      },
+      "DragonTigerStats": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number",
+            "description": "How many rounds were counted, equal to sample or fewer if there are not enough yet."
+          },
+          "counts": {
+            "type": "object",
+            "description": "How many times Dragon, Tiger and Tie came out in the sample."
+          },
+          "percentages": {
+            "type": "object",
+            "description": "The same counts as percentages, with one decimal place."
+          },
+          "currentStreak": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The result repeating right now and for how many rounds, or null with no rounds."
+          },
+          "outcomes": {
+            "type": "object",
+            "description": "One block per result: count (how many times it came out), percent, longestStreak (the longest run in the sample) and sinceLast (rounds since the last time, 0 for the most recent and null if it did not come out in the sample). Same shape in every API."
+          },
+          "numbers": {
+            "type": "object",
+            "description": "In difference, the strength difference between the cards: count, min, max, mean, the 50th and 90th percentiles and, in atLeast, how many rounds had a difference of at least 1, 3, 6 and 10."
+          },
+          "categories": {
+            "type": "object",
+            "description": "Counts by group: dragonRank and tigerRank (each card rank), dragonSuit and tigerSuit (each suit) and dragonColor and tigerColor (red and black). A value that did not come out in the sample is not listed."
           },
           "sample": {
             "anyOf": [
