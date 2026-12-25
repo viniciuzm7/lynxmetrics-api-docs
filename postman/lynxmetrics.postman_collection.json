@@ -139,7 +139,7 @@
                 }
               ]
             },
-            "description": "Bac Bo Live rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Bac Bo Live rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -300,7 +300,7 @@
                 }
               ]
             },
-            "description": "Baccarat 1 rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Baccarat 1 rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -455,7 +455,7 @@
                 }
               ]
             },
-            "description": "Roleta Brasileira rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Roleta Brasileira rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -610,7 +610,7 @@
                 }
               ]
             },
-            "description": "Roleta ao Vivo rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Roleta ao Vivo rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -765,7 +765,7 @@
                 }
               ]
             },
-            "description": "Football Studio rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Football Studio rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -920,7 +920,7 @@
                 }
               ]
             },
-            "description": "Immersive Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Immersive Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -1075,7 +1075,7 @@
                 }
               ]
             },
-            "description": "Lightning Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Lightning Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -1230,7 +1230,7 @@
                 }
               ]
             },
-            "description": "XXXtreme Lightning Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "XXXtreme Lightning Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -1385,7 +1385,7 @@
                 }
               ]
             },
-            "description": "Auto-Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Auto-Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -1540,7 +1540,7 @@
                 }
               ]
             },
-            "description": "Speed Auto Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Speed Auto Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -1695,7 +1695,7 @@
                 }
               ]
             },
-            "description": "Mega Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Mega Roulette rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -1850,7 +1850,7 @@
                 }
               ]
             },
-            "description": "Crazy Time rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Crazy Time rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -2005,7 +2005,7 @@
                 }
               ]
             },
-            "description": "Crazy Time A rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Crazy Time A rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -2160,7 +2160,7 @@
                 }
               ]
             },
-            "description": "Funky Time rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Funky Time rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -2315,7 +2315,7 @@
                 }
               ]
             },
-            "description": "Ice Fishing rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Ice Fishing rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -2470,7 +2470,7 @@
                 }
               ]
             },
-            "description": "Mega Wheel rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Mega Wheel rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -2625,7 +2625,7 @@
                 }
               ]
             },
-            "description": "Sweet Bonanza CandyLand rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Sweet Bonanza CandyLand rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -2780,7 +2780,7 @@
                 }
               ]
             },
-            "description": "Spaceman rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Spaceman rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -2935,7 +2935,7 @@
                 }
               ]
             },
-            "description": "Football Studio Dice rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Football Studio Dice rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
@@ -3090,7 +3090,7 @@
                 }
               ]
             },
-            "description": "Dragon Tiger rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results."
+            "description": "Dragon Tiger rounds from newest to oldest. To fetch the next page, pass the response's `nextCursor` as `before`, and when it comes back `null` there are no more results. If it goes past your plan's history, the response is 403 `plan_limit`: you already have everything the plan covers."
           },
           "response": []
         },
